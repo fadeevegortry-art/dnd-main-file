@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d07">
+<meta name="description" content="D&D Companion — characters, artifacts and dice in the spirit of Baldur's Gate 3">
+<title>D&D Companion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-vignette" aria-hidden="true"></div>
+<div class="bg-embers" id="bg-embers" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-wrap">
+      <div class="menu-logo">
+        <svg class="d20-logo" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldgrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f0dda6"/>
+              <stop offset="0.5" stop-color="#c9a86a"/>
+              <stop offset="1" stop-color="#8a6f3c"/>
+            </linearGradient>
+          </defs>
+          <polygon points="50,4 95,27 95,73 50,96 5,73 5,27" fill="rgba(20,14,7,.55)" stroke="url(#goldgrad)" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M50 4 29 50 50 96 71 50Z M5 27 29 50 5 73 M95 27 71 50 95 73 M50 4 29 50 M50 4 71 50 M29 50 71 50" fill="none" stroke="url(#goldgrad)" stroke-width="1.4" opacity=".8"/>
+          <text x="50" y="58" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="21" font-weight="700" fill="url(#goldgrad)">20</text>
+        </svg>
+        <h1 class="app-title">D&amp;D <span>Companion</span></h1>
+        <p class="app-sub" data-i18n="appSubtitle"></p>
+        <div class="menu-divider" aria-hidden="true"><span></span></div>
+      </div>
+      <nav class="main-menu">
+        <button class="mm-btn" data-nav="chars"><span data-i18n="menuCharacters"></span></button>
+        <button class="mm-btn" data-nav="items"><span data-i18n="menuItems"></span></button>
+        <button class="mm-btn" data-nav="session"><span data-i18n="menuSession"></span></button>
+        <button class="mm-btn" data-nav="settings"><span data-i18n="menuSettings"></span></button>
+        <button class="mm-btn mm-exit" id="btn-exit"><span data-i18n="menuExit"></span></button>
+      </nav>
+      <div class="menu-foot">
+        <label class="lang-quick-label" for="lang-quick" data-i18n="language"></label>
+        <select id="lang-quick" class="select-lang"></select>
+      </div>
+      <p class="menu-version">v 1.0</p>
+    </div>
+  </section>
+
+  <!-- ===================== CHARACTERS LIST ===================== -->
+  <section id="screen-chars" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back title="Back" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 data-i18n="charsTitle"></h2>
+      <div class="bar-actions"><button class="btn btn-gold" id="btn-add-char" data-i18n="createCharacter"></button></div>
+    </header>
+    <div class="screen-body">
+      <div id="chars-grid" class="cards-grid"></div>
+      <p id="chars-empty" class="empty-note hidden" data-i18n="emptyChars"></p>
+    </div>
+  </section>
+
+  <!-- ===================== CHARACTER EDITOR ===================== -->
+  <section id="screen-charEdit" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 id="ce-title" data-i18n="newCharacter"></h2>
+    </header>
+    <div class="screen-body">
+      <form id="char-form" autocomplete="off">
+        <div class="panel">
+          <div class="edit-top">
+            <div class="portrait-uploader" id="ce-portrait-box" tabindex="0">
+              <img id="ce-portrait-img" alt="" class="hidden">
+              <svg class="portrait-ph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12Zm0 2.4c-4 0-7.2 2-7.2 4.8v2.4h14.4v-2.4c0-2.8-3.2-4.8-7.2-4.8Z" fill="currentColor"/></svg>
+              <span class="portrait-hint" data-i18n="portraitHint"></span>
+            </div>
+            <input type="file" id="ce-portrait" accept="image/*" class="visually-hidden">
+            <div class="edit-main-fields">
+              <label class="field"><span data-i18n="fieldName"></span><input id="ce-name" type="text" maxlength="60" required></label>
+              <div class="grid2">
+                <label class="field"><span data-i18n="fieldRace"></span><input id="ce-race" type="text" list="race-list" maxlength="40"></label>
+                <label class="field"><span data-i18n="fieldClass"></span><input id="ce-class" type="text" list="class-list" maxlength="40"></label>
+              </div>
+              <div class="grid2">
+                <label class="field"><span data-i18n="fieldLevel"></span><input id="ce-level" type="number" min="1" max="30" value="1"></label>
+                <label class="field"><span data-i18n="profBonus"></span><input id="ce-prof" type="number" min="0" max="15" value="2"></label>
+              </div>
+              <datalist id="race-list"></datalist>
+              <datalist id="class-list"></datalist>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" data-i18n="abilitiesTitle"></h3>
+          <div class="ab-grid" id="ce-abilities">
+            <label class="ab-cell"><span class="ab-name" data-i18n="abStr"></span><input type="number" id="ce-str" min="1" max="30" value="10"><output class="ab-mod" id="ce-str-mod"></output></label>
+            <label class="ab-cell"><span class="ab-name" data-i18n="abDex"></span><input type="number" id="ce-dex" min="1" max="30" value="10"><output class="ab-mod" id="ce-dex-mod"></output></label>
+            <label class="ab-cell"><span class="ab-name" data-i18n="abCon"></span><input type="number" id="ce-con" min="1" max="30" value="10"><output class="ab-mod" id="ce-con-mod"></output></label>
+            <label class="ab-cell"><span class="ab-name" data-i18n="abInt"></span><input type="number" id="ce-int" min="1" max="30" value="10"><output class="ab-mod" id="ce-int-mod"></output></label>
+            <label class="ab-cell"><span class="ab-name" data-i18n="abWis"></span><input type="number" id="ce-wis" min="1" max="30" value="10"><output class="ab-mod" id="ce-wis-mod"></output></label>
+            <label class="ab-cell"><span class="ab-name" data-i18n="abCha"></span><input type="number" id="ce-cha" min="1" max="30" value="10"><output class="ab-mod" id="ce-cha-mod"></output></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" data-i18n="combatTitle"></h3>
+          <div class="grid3">
+            <label class="field"><span data-i18n="hpMax"></span><input type="number" id="ce-hpmax" min="1" max="999" value="10"></label>
+            <label class="field"><span data-i18n="hpCur"></span><input type="number" id="ce-hpcur" min="0" max="999" value="10"></label>
+            <label class="field"><span data-i18n="hpTemp"></span><input type="number" id="ce-hptemp" min="0" max="999" value="0"></label>
+            <label class="field"><span data-i18n="armorClass"></span><input type="number" id="ce-ac" min="0" max="99" value="10"></label>
+            <label class="field"><span data-i18n="speed"></span><input type="number" id="ce-speed" min="0" max="199" value="30"></label>
+            <label class="field"><span data-i18n="initiative"></span><input type="number" id="ce-init" min="-9" max="99" value="0"></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" data-i18n="descTitle"></h3>
+          <p class="hint" data-i18n="descHint"></p>
+          <div id="ce-desc-mount"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" data-back data-i18n="cancel"></button>
+          <button type="submit" class="btn btn-gold" data-i18n="save"></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== CHARACTER SHEET ===================== -->
+  <section id="screen-charSheet" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 id="sheet-title"></h2>
+      <div class="bar-actions" id="sheet-actions"></div>
+    </header>
+    <div class="screen-body" id="sheet-body"></div>
+  </section>
+
+  <!-- ===================== ITEMS LIST ===================== -->
+  <section id="screen-items" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 data-i18n="itemsTitle"></h2>
+      <div class="bar-actions"><button class="btn btn-gold" id="btn-add-item" data-i18n="createItem"></button></div>
+    </header>
+    <div class="screen-body">
+      <div id="items-grid" class="cards-grid items-grid"></div>
+      <p id="items-empty" class="empty-note hidden" data-i18n="emptyItems"></p>
+    </div>
+  </section>
+
+  <!-- ===================== ITEM EDITOR ===================== -->
+  <section id="screen-itemEdit" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 id="ie-title" data-i18n="newItem"></h2>
+    </header>
+    <div class="screen-body">
+      <form id="item-form" autocomplete="off">
+        <div class="panel">
+          <div class="edit-top">
+            <div class="icon-uploader" id="ie-icon-box" tabindex="0">
+              <img id="ie-icon-img" alt="" class="hidden">
+              <svg class="icon-ph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Zm0 7.2L4.7 5.6 12 2l7.3 3.6L12 9.2ZM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span class="portrait-hint" data-i18n="iconHint"></span>
+            </div>
+            <input type="file" id="ie-icon" accept="image/*" class="visually-hidden">
+            <div class="edit-main-fields">
+              <label class="field"><span data-i18n="fieldName"></span><input id="ie-name" type="text" maxlength="80" required></label>
+              <div class="grid2">
+                <label class="field"><span data-i18n="fieldType"></span>
+                  <select id="ie-type">
+                    <option value="weapon" data-i18n="typWeapon"></option>
+                    <option value="armor" data-i18n="typArmor"></option>
+                    <option value="potion" data-i18n="typPotion"></option>
+                    <option value="wondrous" data-i18n="typWondrous"></option>
+                    <option value="other" data-i18n="typOther"></option>
+                  </select>
+                </label>
+                <label class="field"><span data-i18n="fieldRarity"></span>
+                  <select id="ie-rarity">
+                    <option value="common" data-i18n="rarCommon"></option>
+                    <option value="uncommon" data-i18n="rarUncommon"></option>
+                    <option value="rare" data-i18n="rarRare"></option>
+                    <option value="veryRare" data-i18n="rarVeryRare"></option>
+                    <option value="legendary" data-i18n="rarLegendary"></option>
+                  </select>
+                </label>
+              </div>
+              <label class="field"><span data-i18n="fieldDamage"></span>
+                <div class="damage-row">
+                  <input id="ie-damage" type="text" placeholder="2D6+3" autocomplete="off">
+                  <button type="button" class="btn" id="ie-damage-test" data-i18n="testRoll"></button>
+                </div>
+              </label>
+              <p class="hint" data-i18n="damageHint"></p>
+              <p id="ie-damage-status" class="damage-status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" data-i18n="descTitle"></h3>
+          <p class="hint" data-i18n="descHint"></p>
+          <div id="ie-desc-mount"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" data-back data-i18n="cancel"></button>
+          <button type="submit" class="btn btn-gold" data-i18n="save"></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== CO-OP SESSION ===================== -->
+  <section id="screen-session" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 data-i18n="sessionTitle"></h2>
+      <div class="bar-actions" id="session-actions"></div>
+    </header>
+    <div class="screen-body" id="session-body"></div>
+  </section>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <section id="screen-settings" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-back aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2 data-i18n="settingsTitle"></h2>
+    </header>
+    <div class="screen-body" id="settings-body"></div>
+  </section>
+
+</main>
+
+<!-- Dice widget (available on every screen) -->
+<button id="dice-fab" title="Dice" aria-label="Dice">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.2" cy="8.2" r="1.7" fill="currentColor"/><circle cx="15.8" cy="15.8" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.8" cy="8.2" r="1.7" fill="currentColor"/><circle cx="8.2" cy="15.8" r="1.7" fill="currentColor"/></svg>
+</button>
+
+<!-- Dice overlay -->
+<div id="dice-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="dice-panel">
+    <header class="dice-head">
+      <h3 data-i18n="diceTitle"></h3>
+      <button class="icon-btn" id="dice-close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="dice-input-row">
+      <input id="dice-expr" type="text" spellcheck="false" autocomplete="off" placeholder="2D10+14D2*1D100">
+      <button class="btn btn-gold" id="dice-roll-btn" data-i18n="rollBtn"></button>
+    </div>
+    <div class="dice-quick" id="dice-quick"></div>
+    <p id="dice-error" class="dice-error hidden"></p>
+    <div id="dice-stage" class="dice-stage"></div>
+    <div id="dice-result" class="dice-result hidden">
+      <p class="dice-total-label" data-i18n="resultTotal"></p>
+      <p id="dice-total" class="dice-total">0</p>
+      <p id="dice-breakdown" class="dice-breakdown"></p>
+    </div>
+    <div class="dice-history-wrap">
+      <div class="dice-history-head"><span data-i18n="diceHistory"></span><button class="btn btn-ghost" id="dice-clear-history" data-i18n="clear"></button></div>
+      <ul id="dice-history" class="dice-history"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<input type="file" id="hidden-file-input" class="visually-hidden">
+
+<noscript><p style="color:#e6dcc3;text-align:center;padding:2rem">This app requires JavaScript.</p></noscript>
+
+<script src="js/util.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/richdoc.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/items.js"></script>
+<script src="js/session.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

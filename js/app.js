@@ -118,7 +118,8 @@ const App = (() => {
   function spawnEmbers() {
     const box = document.getElementById('bg-embers');
     if (!box || box.childElementCount) return;
-    for (let i = 0; i < 16; i++) {
+    const count = window.innerWidth < 640 ? 9 : 16;
+    for (let i = 0; i < count; i++) {
       const e = document.createElement('div');
       e.className = 'ember';
       const size = 2 + Math.random() * 4;
@@ -129,6 +130,37 @@ const App = (() => {
       e.style.animationDuration = (9 + Math.random() * 14) + 's';
       e.style.animationDelay = (-Math.random() * 14) + 's';
       box.appendChild(e);
+    }
+  }
+
+  /* ---------- click sparks VFX ---------- */
+  let reducedMotion = false;
+  function checkReducedMotion() {
+    try {
+      reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) { reducedMotion = false; }
+  }
+
+  function spawnSparks(x, y) {
+    if (reducedMotion) return;
+    const root = document.getElementById('vfx-root');
+    if (!root) return;
+    const count = 6 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 16 + Math.random() * 34;
+      const size = 3 + Math.random() * 4;
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist - 14).toFixed(1) + 'px');
+      s.style.animationDuration = (0.55 + Math.random() * 0.35).toFixed(2) + 's';
+      root.appendChild(s);
+      setTimeout(() => s.remove(), 1000);
     }
   }
 
@@ -185,6 +217,13 @@ const App = (() => {
 
     buildLangSelect();
     spawnEmbers();
+
+    // gold sparks on every tappable element
+    checkReducedMotion();
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('button, .ability-box, .inv-slot, .char-card, .item-card, .lang-btn');
+      if (el) spawnSparks(e.clientX, e.clientY);
+    }, { passive: true });
 
     Chars.init();
     Items.init();

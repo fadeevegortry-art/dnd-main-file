@@ -1,7 +1,7 @@
 /* sw.js — offline app shell for the PWA */
 "use strict";
 
-const CACHE = 'dndc-v1';
+const CACHE = 'dndc-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -395,7 +395,11 @@ const DiceUI = (() => {
     }
 
     const settle = (maxDelay + 1.35) * 1000 + 80;
-    setTimeout(() => { rolling = false; done && done(); }, settle);
+    setTimeout(() => {
+      rolling = false;
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* */ }
+      done && done();
+    }, settle);
   }
 
   /* ---------- history ---------- */

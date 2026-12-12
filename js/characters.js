@@ -410,7 +410,7 @@ const Chars = (() => {
   }
 
   async function handlePortrait(f) {
-    const dataUrl = await Util.compressImage(f, 900, { png: true });
+    const dataUrl = await Util.compressImage(f, 1024, { png: true });
     const img = document.getElementById('ce-portrait-img');
     img.src = dataUrl;
     img.classList.remove('hidden');

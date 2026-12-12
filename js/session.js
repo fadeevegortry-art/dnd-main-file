@@ -65,6 +65,29 @@ const Session = (() => {
   }
 
   /* ---------- main screen ---------- */
+
+  function stepHtml(n) {
+    return '<div class="step"><span class="step-num">' + n + '</span><div>' +
+      '<b>' + t('guideStep' + n + 'Title') + '</b>' +
+      '<p class="section-note">' + t('guideStep' + n + 'Text') + '</p>' +
+      '</div></div>';
+  }
+
+  function guideLinksHtml() {
+    const nodeUrl = (LANG === 'ru') ? 'https://nodejs.org/ru/download' : 'https://nodejs.org/en/download';
+    const repoUrl = 'https://github.com/fadeevegortry-art/dnd-main-file';
+    const pagesUrl = 'https://fadeevegortry-art.github.io/dnd-main-file/';
+    const L = (url, label) =>
+      '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="' + url + '">' + Util.esc(label) + ' ↗</a>';
+    return '<div class="link-row">' +
+      L(nodeUrl, t('linkNode')) +
+      L('https://render.com', t('linkRender')) +
+      L(repoUrl, t('linkRepo')) +
+      L(repoUrl + '#readme', t('linkReadme')) +
+      L(pagesUrl, t('linkPages')) +
+      '</div>';
+  }
+
   async function render() {
     const body = document.getElementById('session-body');
     const actions = document.getElementById('session-actions');
@@ -75,6 +98,23 @@ const Session = (() => {
 
     const online = Sync.enabled();
     let html = '';
+
+    /* --- beginner guide --- */
+    const guideOpen = (await DB.meta('guideOpen')) !== false;
+    html += '<div class="panel"><details class="guide" id="ss-guide"' + (guideOpen ? ' open' : '') + '>' +
+      '<summary>' + t('guideTitle') + '</summary>' +
+      '<div class="guide-body">' +
+      '<p class="section-note">' + t('guideIntro') + '</p>' +
+      stepHtml(1) + stepHtml(2) + stepHtml(3) + stepHtml(4) +
+      '<div class="step"><span class="step-num">★</span><div>' +
+      '<b>' + t('guideInternetTitle') + '</b>' +
+      '<p class="section-note">' + t('guideInternetText') + '</p></div></div>' +
+      '<div class="step"><span class="step-num">↔</span><div>' +
+      '<b>' + t('guideNoServerTitle') + '</b>' +
+      '<p class="section-note">' + t('guideNoServerText') + '</p></div></div>' +
+      guideLinksHtml() +
+      '<p class="inv-note">' + t('guidePagesHint') + '</p>' +
+      '</div></details></div>';
 
     /* --- serverless transfer --- */
     html += '<div class="panel"><h3 class="panel-title">' + t('offlineTransfer') + '</h3>' +
@@ -105,6 +145,9 @@ const Session = (() => {
     html += '</div>';
 
     body.innerHTML = html;
+
+    const guideDet = document.getElementById('ss-guide');
+    if (guideDet) guideDet.addEventListener('toggle', () => { DB.setMeta('guideOpen', guideDet.open); });
 
     document.getElementById('tr-send').addEventListener('click', pickCharToTransfer);
     document.getElementById('tr-receive').addEventListener('click', receiveModal);

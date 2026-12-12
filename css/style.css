@@ -610,6 +610,7 @@ body:not(.on-menu) #dice-fab { display: inline-flex; }
 .die-wrap {
   position: relative;
   width: 66px; height: 66px;
+  --dz: 33px;
   animation: die-hop 1.35s cubic-bezier(.22,.9,.36,1.05) both;
   animation-delay: var(--d, 0s);
 }
@@ -656,12 +657,12 @@ body:not(.on-menu) #dice-fab { display: inline-flex; }
   backface-visibility: visible;
 }
 .die-face span { transform: translateZ(.5px); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
-.f-front  { transform: translateZ(33px); }
-.f-back   { transform: rotateY(180deg) translateZ(33px); }
-.f-right  { transform: rotateY(90deg) translateZ(33px); }
-.f-left   { transform: rotateY(-90deg) translateZ(33px); }
-.f-top    { transform: rotateX(90deg) translateZ(33px); }
-.f-bottom { transform: rotateX(-90deg) translateZ(33px); }
+.f-front  { transform: translateZ(var(--dz, 33px)); }
+.f-back   { transform: rotateY(180deg) translateZ(var(--dz, 33px)); }
+.f-right  { transform: rotateY(90deg) translateZ(var(--dz, 33px)); }
+.f-left   { transform: rotateY(-90deg) translateZ(var(--dz, 33px)); }
+.f-top    { transform: rotateX(90deg) translateZ(var(--dz, 33px)); }
+.f-bottom { transform: rotateX(-90deg) translateZ(var(--dz, 33px)); }
 .die.d100 .die-face { font-size: 1.02rem; }
 .die.d4 .die-face { font-size: 1.6rem; }
 
@@ -817,4 +818,91 @@ body:not(.on-menu) #dice-fab { display: inline-flex; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
+
+/* ---------- spark VFX on taps ---------- */
+#vfx-root { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; }
+.spark {
+  position: fixed; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff3d6 0%, rgba(238,190,102,.95) 35%, rgba(201,120,40,.5) 65%, transparent 75%);
+  box-shadow: 0 0 6px rgba(238,200,120,.85);
+  animation: spark-fly .7s cubic-bezier(.15,.6,.35,1) forwards;
+  opacity: 1;
+}
+@keyframes spark-fly {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  70%  { opacity: .85; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.05); opacity: 0; }
+}
+
+/* ---------- co-op beginner guide ---------- */
+.guide summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: .55rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: .95rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--gold-hi);
+  padding: .1rem 0 .2rem;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after {
+  content: ""; margin-inline-start: auto;
+  width: 8px; height: 8px; flex: 0 0 auto;
+  border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+  transform: rotate(45deg); transition: transform .2s;
+}
+.guide[open] summary::after { transform: rotate(225deg); }
+.guide .guide-body { margin-top: .7rem; display: flex; flex-direction: column; gap: .7rem; }
+.step { display: flex; gap: .75rem; align-items: flex-start; }
+.step-num {
+  flex: 0 0 auto; width: 27px; height: 27px; margin-top: .1rem;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  color: var(--gold); background: rgba(201,168,106,.12);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: .82rem; font-weight: 700;
+}
+.step b { color: var(--ink); font-family: var(--font-display); font-size: .93rem; letter-spacing: .03em; }
+.step p { margin-top: .2rem; }
+.cmd {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: .85em;
+  background: rgba(0,0,0,.5);
+  border: 1px solid rgba(201,168,106,.3);
+  border-radius: 4px;
+  padding: .04em .35em;
+  color: var(--gold-hi);
+  word-break: break-all;
+}
+.link-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .2rem; }
+.link-row a { text-decoration: none; }
+
+/* ---------- touch & focus polish ---------- */
+body { -webkit-tap-highlight-color: transparent; }
+button, .btn, .icon-btn, .mm-btn, .ability-box, .inv-slot, .lang-btn {
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+}
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, .rich-editor:focus-visible { outline: none; }
+
+/* ---------- device safe areas (notch, home bar) ---------- */
+.bar { padding-top: calc(.55rem + env(safe-area-inset-top, 0px)); }
+#dice-fab {
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: calc(18px + env(safe-area-inset-right, 0px));
+}
+#toast-root { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 480px) {
+  .die-wrap { width: 50px; height: 50px; --dz: 25px; }
+  .die-face { font-size: 1.05rem; border-radius: 8px; border-width: 1.6px; }
+  .die.d100 .die-face { font-size: .85rem; }
+  .die.d4 .die-face { font-size: 1.25rem; }
+  .dice-panel { padding: .85rem .75rem .9rem; }
+  .dice-quick button { font-size: .68rem; padding: .24rem .5rem; }
+  .menu-wrap { padding-inline: 1rem; }
+  .step-num { width: 24px; height: 24px; font-size: .75rem; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: .7rem; }
 }

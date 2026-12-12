@@ -321,7 +321,7 @@ function serveStatic(req, res, url) {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    const cache = (ext === '.html') ? 'no-cache' : 'public, max-age=3600';
+    const cache = ['.html', '.js', '.css', '.webmanifest'].indexOf(ext) >= 0 ? 'no-cache' : 'public, max-age=3600';
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache });
     res.end(data);
   });

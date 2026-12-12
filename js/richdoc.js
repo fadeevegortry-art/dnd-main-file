@@ -71,7 +71,7 @@ const RichDoc = (() => {
       const f = fileInput.files && fileInput.files[0];
       if (!f) return;
       try {
-        const dataUrl = await Util.compressImage(f, 1000, { quality: 0.8 });
+        const dataUrl = await Util.compressImage(f, 1100, { quality: 0.85 });
         ed.focus();
         document.execCommand('insertImage', false, dataUrl);
       } catch (e) { /* ignore */ }
